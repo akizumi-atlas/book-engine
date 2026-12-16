@@ -303,6 +303,11 @@ class Book:
             entries.append(f"{ENGINE_ROOT}//")
         else:
             entries = [f"{self.root}//", f"{ENGINE_ROOT}//"]
+        # A macro file outside the book (a series' shared ../latex/macros.tex) brings the
+        # packages kept next to it (\usepackage{sms} finds ../latex/sms.sty)
+        shared = self.macros_file.parent.resolve()
+        if not shared.is_relative_to(self.root.resolve()):
+            entries.insert(len(entries) - 1, str(shared))   # after the book, before the engine
         return ".:" + ":".join(entries) + ":"
 
     @property
