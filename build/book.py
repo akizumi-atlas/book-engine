@@ -447,6 +447,8 @@ class Book:
         digest = hashlib.sha1()
         files = sorted(self.filters_dir.glob("*.lua"))
         files += [self.html_template, self.latex_template, self.html_styles, self.config_file, self.macros_file]
+        # packages kept next to the macro file (latex/sms.sty) and their MathJax tables
+        files += sorted(self.macros_file.parent.glob("*.sty")) + sorted(self.macros_file.parent.glob("*-mathjax.json"))
         # rglob: any subdirectory of latex/ counts too
         files += sorted((ENGINE_ROOT / "latex").rglob("*"))
         if self.root != ENGINE_ROOT:   # the book's own LaTeX overrides (latex/preamble.tex, ...)
