@@ -303,6 +303,11 @@ class Book:
             entries.append(f"{ENGINE_ROOT}//")
         else:
             entries = [f"{self.root}//", f"{ENGINE_ROOT}//"]
+        # A macro file outside the book (a series' shared ../latex/macros.tex) brings the
+        # packages kept next to it (\usepackage{sms} finds ../latex/sms.sty)
+        shared = self.macros_file.parent.resolve()
+        if not shared.is_relative_to(self.root.resolve()):
+            entries.insert(len(entries) - 1, str(shared))   # after the book, before the engine
         return ".:" + ":".join(entries) + ":"
 
     @property
@@ -447,6 +452,8 @@ class Book:
         digest = hashlib.sha1()
         files = sorted(self.filters_dir.glob("*.lua"))
         files += [self.html_template, self.latex_template, self.html_styles, self.config_file, self.macros_file]
+        # packages kept next to the macro file (latex/sms.sty) and their MathJax tables
+        files += sorted(self.macros_file.parent.glob("*.sty")) + sorted(self.macros_file.parent.glob("*-mathjax.json"))
         # rglob: any subdirectory of latex/ counts too
         files += sorted((ENGINE_ROOT / "latex").rglob("*"))
         if self.root != ENGINE_ROOT:   # the book's own LaTeX overrides (latex/preamble.tex, ...)
